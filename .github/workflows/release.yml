@@ -69,6 +69,8 @@ jobs:
   windows:
     name: Windows Signed Binary
     runs-on: windows-2025
+    # The signing secrets are stored in the protected "release" environment.
+    environment: release
     needs: go-proxy
     env:
       # The following environment variables are needed for the DigiCert Software Trust signing action.
@@ -117,6 +119,8 @@ jobs:
   macos:
     name: MacOS Signed Binary
     runs-on: macos-26
+    # The signing secrets are stored in the protected "release" environment.
+    environment: release
     needs: go-proxy
     strategy:
       matrix:
