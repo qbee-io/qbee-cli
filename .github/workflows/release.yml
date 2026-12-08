@@ -32,9 +32,26 @@ env:
   GOPROXY: https://proxy.golang.org
 
 jobs:
+  verify-tag:
+    name: Check that the tag is on main
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+    steps:
+      - name: Compare the tagged commit with main
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          status=$(gh api "repos/$GITHUB_REPOSITORY/compare/main...$GITHUB_SHA" --jq .status)
+          if [ "$status" != "identical" ] && [ "$status" != "behind" ]; then
+            echo "::error::$GITHUB_REF_NAME ($GITHUB_SHA) is not on main (compare status: $status)"
+            exit 1
+          fi
+
   go-proxy:
     name: Go Proxy
     runs-on: ubuntu-24.04
+    needs: verify-tag
     steps:
       - name: Populate Go module proxy cache
         run: go list -m go.qbee.io/client@${{ env.VERSION }}
