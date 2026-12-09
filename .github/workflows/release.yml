@@ -53,6 +53,7 @@ jobs:
         uses: actions/setup-go@924ae3a1cded613372ab5595356fb5720e22ba16 # v6.5.0
         with:
           go-version-file: go.mod
+          cache: false
 
       - name: Build binary
         run: go build $GCFLAGS -ldflags "$LDFLAGS" -o ${{ env.NAME }} ./cmd
@@ -90,6 +91,7 @@ jobs:
         uses: actions/setup-go@924ae3a1cded613372ab5595356fb5720e22ba16 # v6.5.0
         with:
           go-version-file: go.mod
+          cache: false
 
       - name: Setup DigiCert KeyLocker
         shell: bash
@@ -104,6 +106,7 @@ jobs:
         uses: digicert/code-signing-software-trust-action@fae23a455ba4bde62b64fd7cb2f81ade788f5a95 # v1.2.1
         with:
           simple-signing-mode: true
+          use-github-caching-service: false
           keypair-alias: ${{ secrets.SM_KEYPAIR_ALIAS }}
           input: ${{ env.NAME }}.exe
 
@@ -135,6 +138,7 @@ jobs:
         uses: actions/setup-go@924ae3a1cded613372ab5595356fb5720e22ba16 # v6.5.0
         with:
           go-version-file: go.mod
+          cache: false
 
       - name: Build binary for ${{ matrix.arch }}
         env:
