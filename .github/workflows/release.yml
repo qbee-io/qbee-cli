@@ -1,12 +1,18 @@
 name: Release qbee-cli on GitHub
+run-name: Release ${{ github.ref_name }}
 
 permissions:
   contents: read
 
+# Started by start-release.yml on the tag it creates. It can also be run by
+# hand on an existing tag; on a branch it does nothing.
 on:
-  push:
-    tags:
-      - "v1.202*"
+  workflow_dispatch:
+
+# One run per tag, so that two runs never work on the same release.
+concurrency:
+  group: release-${{ github.ref_name }}
+  cancel-in-progress: false
 
 env:
   # VERSION is set to the release tag name, e.g., "v1.0.0".
@@ -33,6 +39,7 @@ env:
 jobs:
   go-proxy:
     name: Go Proxy
+    if: github.ref_type == 'tag'
     runs-on: ubuntu-24.04
     steps:
       - name: Populate Go module proxy cache
@@ -185,7 +192,7 @@ jobs:
   # a draft while the files are uploaded and is published afterwards. A published
   # release cannot be changed when release immutability is enabled.
   publish:
-    name: Publish the pre-release
+    name: Publish the release
     runs-on: ubuntu-24.04
     needs: [linux, windows, macos]
     permissions:
@@ -201,4 +208,4 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
-        run: gh release create "$VERSION" dist/* --verify-tag --generate-notes --prerelease --latest=false
+        run: gh release create "$VERSION" dist/* --verify-tag --generate-notes --latest
